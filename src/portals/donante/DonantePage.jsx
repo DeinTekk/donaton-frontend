@@ -1,17 +1,17 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth.js';
 
 const NAV_ITEMS = [
-  { to: '/donante',               label: 'Inicio',          icon: '🏠', end: true },
-  { to: '/donante/mis-donaciones',label: 'Mis donaciones',  icon: '💝' },
-  { to: '/donante/necesidades',   label: 'Necesidades',     icon: '📋' },
-  { to: '/donante/nueva-donacion',label: 'Donar ahora',     icon: '➕' },
-  { to: '/donante/perfil',        label: 'Mi perfil',       icon: '👤' },
+  { to: '/donante',                    label: 'Inicio',          icon: '🏠', end: true },
+  { to: '/donante/mis-donaciones',     label: 'Mis donaciones',  icon: '💝' },
+  { to: '/donante/necesidades',        label: 'Necesidades',     icon: '📋' },
+  { to: '/donante/campanas',           label: 'Campañas',        icon: '📢' },
+  { to: '/donante/nueva-donacion',     label: 'Donar ahora',     icon: '➕' },
+  { to: '/donante/perfil',             label: 'Mi perfil',       icon: '👤' },
 ];
 
 export default function DonantePage() {
   const { user, role, logout } = useAuth();
-  const navigate = useNavigate();
 
   return (
     <div className="app-layout">
@@ -94,6 +94,28 @@ export default function DonantePage() {
 
       {/* Main */}
       <div className="main-content">
+        {/* Topbar */}
+        <header style={{
+          height: 60, background: '#fff',
+          borderBottom: '1px solid var(--border)',
+          display: 'flex', alignItems: 'center',
+          padding: '0 32px', justifyContent: 'space-between',
+          position: 'sticky', top: 0, zIndex: 10,
+        }}>
+          <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>Portal Donante</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <NavLink
+              to="/donante/notificaciones"
+              style={{ position: 'relative', background: 'none', border: '1px solid var(--border-mid)', borderRadius: 8, width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, textDecoration: 'none', color: 'inherit' }}
+            >
+              🔔
+              <span style={{ position: 'absolute', top: 5, right: 5, width: 7, height: 7, borderRadius: '50%', background: '#D85A30', border: '1.5px solid #fff' }} />
+            </NavLink>
+            <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{user?.nombre ?? ''}</span>
+            <span className="tag-role-DONANTE" style={{ fontSize: 11, padding: '2px 8px', borderRadius: 99, fontWeight: 600 }}>DONANTE</span>
+          </div>
+        </header>
+
         <div className="page-content">
           <Outlet />
         </div>

@@ -15,8 +15,12 @@ export default function DonanteHome() {
   const { data: necesidades, loading: loadNec, error: errNec, degraded: degNec } =
     useApi(() => necesidadesService.publicas({ limit: 4 }));
 
-  const items = donaciones?.content ?? donaciones ?? [];
-  const necs  = necesidades?.content ?? necesidades ?? [];
+  const { data: campanas } =
+    useApi(() => donacionesService.listarCampanas({ limit: 10 }));
+
+  const items   = donaciones?.content ?? donaciones ?? [];
+  const necs    = necesidades?.content ?? necesidades ?? [];
+  const camps   = campanas?.content   ?? campanas   ?? [];
 
   const urgencyColor = { ALTA: '#A32D2D', MEDIA: '#854F0B', BAJA: '#0F6E56' };
 
@@ -34,8 +38,8 @@ export default function DonanteHome() {
         {[
           { label: 'Mis donaciones', value: items.length, delta: null, icon: '💝' },
           { label: 'Necesidades activas', value: necs.length, delta: null, icon: '📋' },
-          { label: 'Campañas en curso', value: '—', delta: null, icon: '📢' },
-          { label: 'Impacto estimado', value: '—', delta: null, icon: '🌱' },
+          { label: 'Campañas en curso', value: camps.filter(c => c.estado === 'ACTIVA' || c.estado === 'ACTIVO').length || (campanas == null ? '—' : 0), delta: null, icon: '📢' },
+          { label: 'Impacto estimado', value: items.filter(d => d.estado === 'COMPLETADO' || d.estado === 'ENTREGADO').length, delta: null, icon: '🌱' },
         ].map((s) => (
           <div className="stat-card" key={s.label}>
             <div style={{ fontSize: 22, marginBottom: 8 }}>{s.icon}</div>
@@ -69,11 +73,18 @@ export default function DonanteHome() {
            ) : (
              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                {items.slice(0, 5).map((d) => (
-                 <div key={d.id} style={{
-                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                   padding: '10px 14px', background: 'var(--bg-page)',
-                   borderRadius: 'var(--r-md)', fontSize: 13,
-                 }}>
+                <div
+                  key={d.id}
+                  onClick={() => navigate(`/donante/mis-donaciones/${d.id}`)}
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    padding: '10px 14px', background: 'var(--bg-page)',
+                    borderRadius: 'var(--r-md)', fontSize: 13,
+                    cursor: 'pointer', transition: 'background 0.15s',
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.background = '#ECEAE3'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'var(--bg-page)'}
+                >
                    <div>
                      <div style={{ fontWeight: 500 }}>{d.tipoDonacion ?? 'Donación'}</div>
                      <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 2 }}>

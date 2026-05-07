@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { matchingService } from '../../../api/services/matchingService.js';
 import {
@@ -29,6 +30,7 @@ function ScoreBar({ score }) {
 }
 
 export default function MatchingPanel() {
+  const navigate = useNavigate();
   const { data, loading, error, degraded, refetch } = useApi(
     () => matchingService.listarResultados()
   );
@@ -97,10 +99,16 @@ export default function MatchingPanel() {
                  {matchings.map((m) => {
                    const info = ESTRATEGIA_INFO[m.estrategia];
                    return (
-                     <tr key={m.id}>
-                       <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-muted)' }}>
-                         #{m.id}
-                       </td>
+                      <tr
+                        key={m.id}
+                        onClick={() => navigate(`matching/${m.id}`)}
+                        style={{ cursor: 'pointer' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-page)'}
+                        onMouseLeave={e => e.currentTarget.style.background = ''}
+                      >
+                        <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-muted)' }}>
+                          #{m.id}
+                        </td>
                        <td>
                          <span style={{ fontWeight: 500 }}>#{m.donacionId}</span>
                        </td>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
 
 const MOCK_USERS = {
@@ -21,9 +21,18 @@ function makeFakeToken(user, email) {
   return `eyJhbGciOiJIUzI1NiJ9.${payload}.mock_signature`;
 }
 
+function getRoleRedirect(role) {
+  if (role === 'ADMIN')        return '/admin';
+  if (role === 'ORGANIZACION') return '/organizacion';
+  if (role === 'DONANTE')      return '/donante';
+  return '/bienvenida';
+}
+
 export default function Login() {
   const { login, applyToken } = useAuth();
-  const navigate = useNavigate();
+  const navigate  = useNavigate();
+  const location  = useLocation();
+  const registered = location.state?.registered;
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -47,15 +56,12 @@ export default function Login() {
 
     try {
       const role = await login(form.email, form.password);
-      navigate(role === 'ADMIN' || role === 'ORGANIZACION' ? '/admin' : '/donante', { replace: true });
+      navigate(getRoleRedirect(role), { replace: true });
     } catch {
       // Backend no disponible — aplicar token mock directamente
       const fakeToken = makeFakeToken(mockUser, form.email);
       applyToken(fakeToken);
-      navigate(
-        mockUser.role === 'ADMIN' || mockUser.role === 'ORGANIZACION' ? '/admin' : '/donante',
-        { replace: true }
-      );
+      navigate(getRoleRedirect(mockUser.role), { replace: true });
     } finally {
       setLoading(false);
     }
@@ -149,6 +155,16 @@ export default function Login() {
             Ingresa tus credenciales para continuar
           </p>
 
+          {registered && (
+            <div style={{
+              marginBottom: 20, padding: '12px 16px',
+              background: 'var(--brand-light)', border: '1px solid #B2E5D4',
+              borderRadius: 'var(--r-md)', fontSize: 13, color: 'var(--brand-dark)',
+            }}>
+              ✅ ¡Cuenta creada! Inicia sesión para continuar.
+            </div>
+          )}
+
           {error && <div className="error-box" style={{ marginBottom: 20 }}>{error}</div>}
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -176,10 +192,16 @@ export default function Login() {
             </button>
           </form>
 
-          <p style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 28, lineHeight: 1.6 }}>
-            Donaton — Plataforma humanitaria DSY1106<br />
-            DuocUC · Desarrollo Fullstack III
-          </p>
+          <div style={{ marginTop: 24, textAlign: 'center' }}>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+              ¿No tienes cuenta?{' '}
+              <Link to="/registro" style={{ color: 'var(--brand-primary)', fontWeight: 600 }}>Regístrate gratis</Link>
+            </p>
+            <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 16, lineHeight: 1.6 }}>
+              Donaton — Plataforma humanitaria DSY1106<br />
+              DuocUC · Desarrollo Fullstack III
+            </p>
+          </div>
         </div>
       </div>
     </div>

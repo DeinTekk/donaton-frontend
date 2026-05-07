@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApi } from '../../../shared/hooks/useApi.js';
 import { donacionesService } from '../../../api/services/donacionesService.js';
 import {
@@ -15,6 +16,7 @@ const TIPO_LABELS = {
 };
 
 export default function MisDonaciones() {
+  const navigate = useNavigate();
   const { data, loading, error, degraded, refetch } = useApi(
     () => donacionesService.listar()
   );
@@ -108,15 +110,24 @@ export default function MisDonaciones() {
                     </td>
                     <td><StatusBadge status={d.estado} /></td>
                     <td>
-                      {d.estado === 'PENDIENTE' && (
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                         <button
-                          className="btn btn-danger"
+                          className="btn btn-secondary"
                           style={{ fontSize: 12, padding: '4px 10px' }}
-                          onClick={() => setCancelTarget(d)}
+                          onClick={() => navigate(`/donante/mis-donaciones/${d.id}`)}
                         >
-                          Cancelar
+                          Ver detalle
                         </button>
-                      )}
+                        {d.estado === 'PENDIENTE' && (
+                          <button
+                            className="btn btn-danger"
+                            style={{ fontSize: 12, padding: '4px 10px' }}
+                            onClick={() => setCancelTarget(d)}
+                          >
+                            Cancelar
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
