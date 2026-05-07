@@ -1,7 +1,6 @@
 # Donaton — Frontend
 
 > Portal web del sistema de gestión humanitaria Donaton.  
-> Desarrollado con **React 18 + Vite** como parte de la asignatura DSY1106 — Desarrollo Fullstack III · DuocUC.
 
 ---
 
